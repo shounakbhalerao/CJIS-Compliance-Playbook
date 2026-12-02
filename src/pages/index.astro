@@ -5,11 +5,17 @@ import RegisterRow from '@/components/RegisterRow.astro';
 import Cite from '@/components/Cite.astro';
 import { SITE, href, PART_META } from '@/lib/site';
 import { priorityTotals } from '@/lib/nav';
+import outline from '@/data/outline.json';
 import { PARTS } from '@/content.config';
 
 const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
 const first = modules[0];
 const totals = priorityTotals();
+
+// The register used to read "31 of 32", comparing modules against outline
+// entries. They are different units: module 01 covers both §1 and §2, so 31
+// modules cover all 32 parts and nothing is missing.
+const outlineParts = outline.reduce((n, g) => n + g.items.length, 0);
 
 const grouped = PARTS.map((part) => ({
   part,
@@ -25,26 +31,21 @@ const grouped = PARTS.map((part) => ({
       {SITE.policy.publisher} · v{SITE.policy.version} · {SITE.policy.published} · {SITE.policy.pages} pages
     </p>
 
-    {/*
-      Lead with the fact a reader can act on. The old copy described the
-      product; this states the thing almost nobody arrives knowing.
-    */}
     <h1 class="font-serif text-display leading-[1.06] font-semibold tracking-[-0.02em] text-balance text-[var(--text)]">
-      Most of this policy does not bind you yet.
+      If you touch police data, this is your rulebook.
     </h1>
 
     <p class="mt-5 font-serif text-[1.08rem] leading-relaxed text-[var(--text-subtle)]">
-      Of the {totals.total} controls in the CJIS Security Policy,{' '}<strong
-        class="font-semibold text-[var(--text)]">{totals.inForce} are enforceable today</strong
-      >. The other {totals.zeroCycle} are real requirements with a start date that has not arrived.
-      The paragraph that tells them apart is on page 22, and almost everything people get wrong
-      about this document follows from not having read it.
+      The FBI runs the systems that police, courts and background-check agencies look things
+      up in. Fingerprints and other biometrics, criminal history, case and incident records,
+      and vehicle or property records when they are tied to a named person. All of it together
+      is called Criminal Justice Information, or CJI. <Cite page={31} section="§4.1" />
     </p>
 
-    <p class="mt-3.5 font-serif text-[1rem] leading-relaxed text-[var(--text-subtle)]">
-      So start there. Then take the families that apply to you. Every claim on this site links
-      to the page of the official PDF that settles it, so you never have to take our word for
-      anything.
+    <p class="mt-3.5 font-serif text-[1.02rem] leading-relaxed text-[var(--text-subtle)]">
+      The CJIS Security Policy is the rulebook for protecting that data, from the moment it is
+      created to the moment it is destroyed. It is {SITE.policy.pages} pages long. This site
+      takes it apart.
     </p>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -78,6 +79,46 @@ const grouped = PARTS.map((part) => ({
       </a>
     </div>
   </header>
+
+  {/* Who it reaches. The question every visitor actually arrives with. */}
+  <section class="mt-10" aria-labelledby="who-heading">
+    <h2 id="who-heading" class="font-serif text-headline font-semibold tracking-[-0.015em] text-[var(--text)]">
+      Does it apply to you?
+    </h2>
+    <p class="mt-2 max-w-[62ch] font-serif text-[0.97rem] leading-relaxed text-[var(--text-subtle)]">
+      There are two tests, and you only have to meet one.{' '}<Cite page={22} section="§1.2" />
+    </p>
+
+    <ol class="mt-4 grid gap-4 sm:grid-cols-2">
+      <li class="flex gap-0">
+        <div class="w-[3px] shrink-0 rounded-[1px] bg-[var(--accent-border)]" aria-hidden="true"></div>
+        <div class="pl-4">
+          <p class="font-serif text-[1rem] font-semibold text-[var(--text)]">You can see the data</p>
+          <p class="mt-1 font-serif text-[0.92rem] leading-relaxed text-[var(--text-subtle)]">
+            Anyone who can view, change, send on, store or destroy CJI. Sworn officers, dispatchers,
+            records clerks, analysts, and the people who clean the building after hours.
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-0">
+        <div class="w-[3px] shrink-0 rounded-[1px] bg-[var(--accent-border)]" aria-hidden="true"></div>
+        <div class="pl-4">
+          <p class="font-serif text-[1rem] font-semibold text-[var(--text)]">You run a system that handles it</p>
+          <p class="mt-1 font-serif text-[0.92rem] leading-relaxed text-[var(--text-subtle)]">
+            Even if you never read a single record. A hosting provider, a backup vendor, a managed
+            service, a contractor paid to shred old drives. Operating the system is enough.
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="mt-4 max-w-[62ch] font-serif text-[0.95rem] leading-relaxed text-[var(--text-subtle)]">
+      The second test is the one people miss. It is why vendors who have never seen a criminal
+      record still end up in scope, and why "we only host it" is not an answer. If you move CHRI
+      across state lines for a non-police purpose, such as employment screening, a second rulebook
+      from the Compact Council applies on top of this one. <Cite page={22} section="§1.2" />
+    </p>
+  </section>
 
   {/* The enforcement split, as a figure rather than a paragraph. */}
   <section class="mt-10" aria-labelledby="enforcement-heading">
@@ -147,7 +188,7 @@ const grouped = PARTS.map((part) => ({
         Modules
       </h2>
       <span class="font-mono text-[0.78rem] tabular-nums text-[var(--text-subtlest)]">
-        {modules.length} of 32
+        {modules.length} modules, all {outlineParts} parts covered
       </span>
     </div>
 
