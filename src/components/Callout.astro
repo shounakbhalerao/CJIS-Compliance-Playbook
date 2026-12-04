@@ -1,4 +1,5 @@
 ---
+import RefText from '@/components/RefText.astro';
 import { TONE_CLASS, type StatusTone } from '@/lib/site';
 
 interface Props {
@@ -31,7 +32,9 @@ const labelClass = type === 'source' ? 'text-[var(--accent)]' : t.text;
 <aside class="not-prose my-6 flex gap-0">
   <div class={`w-[3px] shrink-0 rounded-[1px] ${barClass}`} aria-hidden="true"></div>
   <div class="min-w-0 flex-1 py-0.5 pl-4">
-    <p class={`eyebrow mb-1.5 ${labelClass}`}>{title ?? fallback}</p>
+    {/* A callout title is a prop, so markdown plugins never see it; RefText
+        gives its references the same plain form the body gets. */}
+    <p class={`eyebrow mb-1.5 ${labelClass}`}><RefText text={title ?? fallback} link={false} /></p>
     <div class="callout-body font-serif text-[0.97rem] leading-relaxed text-[var(--text-subtle)]">
       <slot />
     </div>

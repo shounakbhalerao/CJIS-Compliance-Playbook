@@ -85,6 +85,14 @@ export function satteriGlossary() {
 
       for (const m of value.matchAll(PATTERN)) {
         const term = m[1];
+
+        // "Criminal Justice Agencies (CJA)" already defines the term in the
+        // prose, so expanding it there would read "(Criminal Justice Agency)"
+        // directly after the words it stands for. Leave it: the reference
+        // plugin hides the whole badge in Normal mode, and the reader has
+        // still been told, so this does not use up the first-use slot.
+        if (value[m.index - 1] === '(' && value[m.index + term.length] === ')') continue;
+
         if (used.has(term)) continue;
         const entry = BY_TERM.get(term);
         if (!entry) continue;
@@ -103,14 +111,22 @@ export function satteriGlossary() {
             title: `${term}: ${entry.def}`,
           },
           children: [
-            { type: 'text', value: term },
-            // Normal mode reveals this; Legal mode hides it. Both are in the
-            // DOM so the two modes can never drift apart.
+            // Normal mode shows the name *instead of* the acronym, not beside
+            // it. "CJI (Criminal Justice Information)" asks the reader to hold
+            // two labels for one thing and parse a bracket mid-sentence; the
+            // expansion on its own just reads. Legal mode keeps the acronym,
+            // because that is what the document says.
             {
               type: 'element',
               tagName: 'span',
-              properties: { className: ['gloss-expand'] },
-              children: [{ type: 'text', value: ` (${expansion(entry)})` }],
+              properties: { className: ['only-legal'] },
+              children: [{ type: 'text', value: term }],
+            },
+            {
+              type: 'element',
+              tagName: 'span',
+              properties: { className: ['only-normal'] },
+              children: [{ type: 'text', value: expansion(entry) }],
             },
             {
               type: 'element',

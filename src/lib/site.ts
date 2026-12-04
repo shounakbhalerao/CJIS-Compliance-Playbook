@@ -56,13 +56,22 @@ export type StatusTone = 'inforce' | 'zerocycle' | 'advisory' | 'caution' | 'neu
 
 export const ENFORCEMENT: Record<
   string,
-  { label: string; plain: string; short: string; detail: string; tone: StatusTone }
+  {
+    label: string;
+    plain: string;
+    short: string;
+    detail: string;
+    /** The same fact without the marking vocabulary, for Normal mode. */
+    plainDetail: string;
+    tone: StatusTone;
+  }
 > = {
   existing: {
     label: 'In force',
     plain: 'Required now',
     short: 'Existing',
     detail: 'Carried forward from v5.9. Sanctionable today.',
+    plainDetail: 'This one already applies to you.',
     tone: 'inforce',
   },
   p1: {
@@ -70,6 +79,7 @@ export const ENFORCEMENT: Record<
     plain: 'Required now',
     short: 'Priority 1',
     detail: 'Priority 1. Sanctionable today.',
+    plainDetail: 'This one already applies to you.',
     tone: 'inforce',
   },
   p2: {
@@ -77,6 +87,7 @@ export const ENFORCEMENT: Record<
     plain: 'Required from Oct 2027',
     short: 'Priority 2',
     detail: `Priority 2. A real requirement, not sanctionable until ${SITE.zeroCycle.end}.`,
+    plainDetail: 'A real rule, but nobody is penalised for missing it until October 2027.',
     tone: 'zerocycle',
   },
   p3: {
@@ -84,6 +95,7 @@ export const ENFORCEMENT: Record<
     plain: 'Required from Oct 2027',
     short: 'Priority 3',
     detail: `Priority 3. A real requirement, not sanctionable until ${SITE.zeroCycle.end}.`,
+    plainDetail: 'A real rule, but nobody is penalised for missing it until October 2027.',
     tone: 'zerocycle',
   },
   p4: {
@@ -91,6 +103,7 @@ export const ENFORCEMENT: Record<
     plain: 'Required from Oct 2027',
     short: 'Priority 4',
     detail: `Priority 4. A real requirement, not sanctionable until ${SITE.zeroCycle.end}.`,
+    plainDetail: 'A real rule, but nobody is penalised for missing it until October 2027.',
     tone: 'zerocycle',
   },
   'non-normative': {
@@ -98,6 +111,7 @@ export const ENFORCEMENT: Record<
     plain: 'Advice, not required',
     short: 'Advisory',
     detail: 'Guidance, not a requirement. Appendix G.',
+    plainDetail: 'Advice that someone collected. Nobody can hold you to it.',
     tone: 'advisory',
   },
   definitional: {
@@ -108,6 +122,7 @@ export const ENFORCEMENT: Record<
     // requirements are written in, so it binds indirectly. Neither "in force"
     // nor "advisory" is honest about that.
     detail: 'States no requirement of its own, but fixes the meaning of terms every requirement uses.',
+    plainDetail: 'Asks nothing of you. It sets what the words in the rules mean.',
     tone: 'neutral',
   },
   mixed: {
@@ -115,6 +130,7 @@ export const ENFORCEMENT: Record<
     plain: 'Some now, some from 2027',
     short: 'Mixed',
     detail: 'Contains controls at several priority levels. Check each control.',
+    plainDetail: 'Some of the rules here apply now and some do not. Check each one.',
     tone: 'neutral',
   },
 };

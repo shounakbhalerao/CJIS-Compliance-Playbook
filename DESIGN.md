@@ -371,6 +371,50 @@ The short view is made of exactly two authored fields, and both are kept free of
 apparatus. CI fails on a control id, a priority number, a marking name, a section mark or
 the word "sanctionable" appearing in either, because any one of them defeats the mode.
 
+### Normal mode carries no apparatus
+
+An address into the document is useless to someone who has not opened it. "§3.2.2", "p. 27"
+and "AC-2(5)" tell a newcomer only that there is something they have not read. So Normal
+mode carries none of it: no breadcrumb, no section numbers or in-force tallies in the rail,
+no citation chips, no reference table in the nav, no family code in the title, and no
+reference-only column in a table.
+
+Two rules decide how each case is handled, and the difference matters:
+
+**Drop it when the sentence survives without it.** A citation is appended after a clause,
+never carrying one, so hiding it leaves the prose whole. `verify` keeps that true by
+rejecting a citation written inside brackets, which is the one shape that would strand
+punctuation.
+
+**Name it when the sentence does not.** A reference is routinely the subject: "tell AC-7
+and AC-12 apart" collapses into nonsense if the ids are removed. These resolve to the
+document's own name for the control instead, so the sentence stays whole and says what the
+number stood for. Nothing is invented; both strings come from the source.
+
+A section name is a heading, not a noun, so it is named as what it is. "§1.1 states the
+purpose narrowly" would otherwise become "Purpose states the purpose narrowly"; it reads
+"The Purpose section states the purpose narrowly". `reference-label.mjs` is the single
+definition of this wording, shared with the layout, because the contents list has to
+subtract the same string again.
+
+An acronym is shown by its name, not beside it. "CJI (Criminal Justice Information)" asks
+the reader to hold two labels for one thing and parse a bracket mid-sentence, so Normal
+mode shows the expansion alone. The same applies to a badge the author wrote out,
+"Criminal Justice Agencies (CJA)": Legal keeps the bracket, Normal drops it.
+
+Three things are deliberately left alone:
+
+- **Bare two-letter family codes in prose.** "IA" is the Interface Agency in one paragraph
+  and the Identification and Authentication family in the next. No mechanical rule can tell
+  them apart, and a wrong expansion states something false. Leaving a code is better.
+- **`XX-1`.** A placeholder for the first control of every family. It names no real control,
+  and substituting the shared name would produce "an Policy And Procedures control".
+- **Page ranges inside narrative prose**, where the page numbers are the subject.
+
+Legal mode is unaffected by any of this. Every one of these is a visibility switch over
+markup both modes share, so the two can never drift; a build of the previous commit renders
+character-for-character the same Legal text.
+
 ### The plain layer
 
 Two components, and they are the only place on this site where a part of the policy is

@@ -1,13 +1,20 @@
 ---
 import { pdfRef } from '@/lib/site';
+import { stripAcronym } from '@/lib/plain';
 import locator from '@/data/locator.json';
 
 interface Props {
   /** Prose that may contain section marks or control ids. */
   text: string;
+  /**
+   * Link the references in Legal mode. Off where the string was previously
+   * rendered as flat text, so Legal mode keeps exactly the look it had and only
+   * Normal mode gains the plain name.
+   */
+  link?: boolean;
 }
 
-const { text } = Astro.props;
+const { text, link = true } = Astro.props;
 
 const norm = (s: string) => s.toLowerCase().replace(/[§\s]/g, '');
 const known = new Map(locator.entries.map((e) => [norm(e.ref), e]));
@@ -35,18 +42,33 @@ for (const m of text.matchAll(TOKEN)) {
 if (last < text.length) parts.push({ t: 'text', v: text.slice(last) });
 ---
 
+{/*
+  Normal mode reads the reference by name, matching ControlId. The id is
+  frequently the subject of the sentence an objective is written as, so hiding
+  it outright would leave a hole where the noun should be.
+*/}
 {
   parts.map((p) =>
     p.t === 'text' ? (
       p.v
     ) : (
-      <a
-        href={pdfRef(p.v.replace(/\([0-9a-z]+\)$/, ''))}
-        class="font-mono text-[0.9em] font-medium whitespace-nowrap text-[var(--accent)] no-underline tabular-nums hover:underline"
-        title={`${p.label}. Open the source document at page ${p.page}.`}
-      >
-        {p.v}
-      </a>
+      <>
+        {link ? (
+          <a
+            href={pdfRef(p.v.replace(/\([0-9a-z]+\)$/, ''))}
+            class="only-legal font-mono text-[0.9em] font-medium whitespace-nowrap text-[var(--accent)] no-underline tabular-nums hover:underline"
+            title={`${p.label}. Open the source document at page ${p.page}.`}
+          >
+            {p.v}
+          </a>
+        ) : (
+          <span class="only-legal">{p.v}</span>
+        )}
+        <span class="only-normal font-medium text-[var(--text)]">
+          {stripAcronym(p.label)}
+          {p.v.match(/\([0-9a-z]+\)$/)?.[0] ?? ''}
+        </span>
+      </>
     ),
   )
 }

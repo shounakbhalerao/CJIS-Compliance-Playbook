@@ -10,6 +10,10 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+// The site derives its Normal-mode headings from this, so the check and the
+// render cannot disagree. Imported as TypeScript directly: mise pins node
+// 24.23.0 here and in CI, which strips the annotations natively.
+import { plainTitle } from '../src/lib/plain.ts';
 
 const MODULES = 'src/content/modules';
 const QUIZZES = 'src/content/quizzes';
@@ -118,6 +122,22 @@ for (const file of moduleFiles) {
       const hit = block.match(re);
       if (hit) err(file, `${field} contains ${what} ("${hit[0]}"); the short view must stay plain`);
     }
+  }
+
+  // Normal mode hides citation chips outright, which is safe only while every
+  // citation is appended after a clause. One wrapped in brackets would leave
+  // "( )" stranded mid-sentence, so that shape is rejected at source.
+  for (const m of raw.matchAll(/[([]\s*<Cite\b[^>]*\/>\s*[)\]]/g)) {
+    err(file, `citation wrapped in brackets ("${m[0].slice(0, 40)}"); put it after the sentence instead, because Normal mode hides it`);
+  }
+
+  // The Normal-mode heading is derived, never authored, so a title that strips
+  // to nothing would render an empty h1 for that reader.
+  const titleText = fm.title?.replace(/^['"]|['"]$/g, '') ?? '';
+  const plain = plainTitle(titleText);
+  if (!plain) err(file, `title '${titleText}' leaves nothing after the Normal-mode strip`);
+  else if (/\(|§|\bAppendix\b/i.test(plain)) {
+    err(file, `Normal-mode title still carries apparatus: '${plain}'`);
   }
 
   const ref = fm.outlineRef?.replace(/^['"]|['"]$/g, '');

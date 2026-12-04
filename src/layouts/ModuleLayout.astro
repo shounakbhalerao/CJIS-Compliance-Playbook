@@ -9,6 +9,8 @@ import JargonKey from '@/components/JargonKey.astro';
 import RefText from '@/components/RefText.astro';
 import { href, pdfPage, PART_META, ENFORCEMENT, SITE } from '@/lib/site';
 import { familyCounts } from '@/lib/enforcement';
+import { plainTitle } from '@/lib/plain';
+import { ungluedHeading } from '@/lib/heading-text';
 
 interface NavLink {
   id: string;
@@ -47,6 +49,9 @@ const status = ENFORCEMENT[enforcement] ?? ENFORCEMENT.mixed;
 // cannot drift from the priority table.
 const counts = family ? familyCounts(family) : null;
 const shortTitleOrTitle = title;
+// Normal mode drops the family code and the appendix letter: both are addresses
+// into the instrument, and a reader who has never opened it cannot use either.
+const plain = plainTitle(title);
 ---
 
 <BaseLayout title={title} description={summary} currentModule={moduleId}>
@@ -59,8 +64,9 @@ const shortTitleOrTitle = title;
 
   <div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_13rem]">
     <article class="min-w-0" data-module-id={moduleId} data-module-title={shortTitleOrTitle}>
-      {/* Running head: where you are in the instrument. */}
-      <nav class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-[var(--text-subtlest)]" aria-label="Breadcrumb">
+      {/* Running head: where you are in the instrument. Legal mode only, because
+          every item in it is an address rather than a place. */}
+      <nav class="only-legal mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.78rem] text-[var(--text-subtlest)]" aria-label="Breadcrumb">
         <a href={href('/')} class="no-underline transition-colors hover:text-[var(--text-subtle)]">CJISSECPOL v6.1</a>
         <span aria-hidden="true" class="opacity-50">/</span>
         <span>{partLabel}</span>
@@ -70,7 +76,16 @@ const shortTitleOrTitle = title;
       <header class="mb-8">
         <p class="eyebrow mb-2">Module {String(order).padStart(2, '0')}</p>
         <h1 class="font-serif text-display leading-[1.08] font-semibold tracking-[-0.02em] text-[var(--text)]">
-          {title}
+          {/* Both ship so the heading is never empty; the mode class picks one.
+              Identical strings collapse to a single span. */}
+          {plain === title ? (
+            title
+          ) : (
+            <>
+              <span class="only-legal">{title}</span>
+              <span class="only-normal">{plain}</span>
+            </>
+          )}
         </h1>
         {/*
           Normal mode opens as one short screen: the plain summary, what the
@@ -129,7 +144,7 @@ const shortTitleOrTitle = title;
             <dt class="eyebrow mb-1">Status</dt>
             <dd><StatusFlag enforcement={enforcement} /></dd>
           </div>
-          <div>
+          <div class="only-legal">
             <dt class="eyebrow mb-1">Source</dt>
             <dd>
               <a href={pdfPage(pdfPages.start)} class="font-mono text-[0.8rem] tabular-nums text-[var(--accent)] no-underline hover:underline">
@@ -142,7 +157,7 @@ const shortTitleOrTitle = title;
             <dd class="font-mono text-[0.8rem] tabular-nums text-[var(--text-subtle)]">{readingMinutes} min</dd>
           </div>
           {covers.length > 0 && (
-            <div class="col-span-2 sm:col-span-1">
+            <div class="only-legal col-span-2 sm:col-span-1">
               <dt class="eyebrow mb-1">Covers</dt>
               <dd class="flex flex-wrap gap-x-1.5 font-mono text-[0.78rem] tabular-nums text-[var(--text-subtle)]">
                 {/* Each item needs its own element, or flex gap has nothing to
@@ -160,14 +175,15 @@ const shortTitleOrTitle = title;
           )}
         </dl>
         <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p class="text-[0.78rem] text-[var(--text-subtlest)]">{status.detail}</p>
+          <p class="only-legal text-[0.78rem] text-[var(--text-subtlest)]">{status.detail}</p>
+          <p class="only-normal text-[0.78rem] text-[var(--text-subtlest)]">{status.plainDetail}</p>
           <button
             type="button"
             data-copy-cite
             data-cite={`CJISSECPOL v${SITE.policy.version} (${SITE.policy.published}), ${
               family ? `${family}, ` : ''
             }${title}, pp. ${pdfPages.start}-${pdfPages.end}.`}
-            class="text-[0.78rem] text-[var(--accent)] underline-offset-2 hover:underline"
+            class="only-legal text-[0.78rem] text-[var(--accent)] underline-offset-2 hover:underline"
           >
             Copy citation
           </button>
@@ -207,7 +223,7 @@ const shortTitleOrTitle = title;
                     h.depth === 3 && 'pl-4',
                   ]}
                 >
-                  {h.text}
+                  <RefText text={ungluedHeading(h.text)} link={false} />
                 </a>
               </li>
             ))}
@@ -228,7 +244,8 @@ const shortTitleOrTitle = title;
 
       {family && <UseCases family={family} />}
 
-      {family && <RelatedControls family={family} />}
+      {/* A grid keyed entirely by control id, so it says nothing in Normal mode. */}
+      {family && <div class="only-legal"><RelatedControls family={family} /></div>}
 
       {hasQuiz && (
         <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border)] bg-[var(--surface-sunken)] px-5 py-5">
@@ -281,7 +298,7 @@ const shortTitleOrTitle = title;
                     ]}
                     data-toc-link
                   >
-                    {h.text}
+                    <RefText text={ungluedHeading(h.text)} link={false} />
                   </a>
                 </li>
               ))}

@@ -1,5 +1,6 @@
 ---
 import { pdfRef } from '@/lib/site';
+import { stripAcronym } from '@/lib/plain';
 import locator from '@/data/locator.json';
 
 interface Props {
@@ -18,18 +19,36 @@ const base = id.replace(/\([0-9a-z]+\)$/, '');
 const hit = locator.entries.find((e) => norm(e.ref) === norm(base));
 
 const styles = `ctrl font-mono text-[0.88em] font-medium tracking-[0.01em] whitespace-nowrap tabular-nums text-[var(--accent)] ${className}`;
+
+/**
+ * Normal mode reads the control by its name rather than its number.
+ *
+ * Hiding the id outright is not an option: it is frequently the subject of the
+ * sentence ("tell AC-7 and AC-12 apart"), so removing it would leave a hole.
+ * Substituting the official name keeps the sentence whole and says what the
+ * number stands for. Both come from the source document, so no wording is
+ * invented.
+ *
+ * An enhancement keeps its number: AC-2(5) becomes "Account Management (5)",
+ * because the parent name alone would point at the wrong requirement.
+ */
+const enhancement = id.slice(base.length);
+const plainLabel = hit ? `${stripAcronym(hit.label)}${enhancement}` : null;
 ---
 
 {
   hit && !plain ? (
-    <a
-      href={pdfRef(base)}
-      class={`${styles} no-underline underline-offset-[0.18em] hover:underline`}
-      title={`${hit.label}. Open the source document at page ${hit.page}.`}
-      data-pagefind-ignore
-    >
-      {id}
-    </a>
+    <>
+      <a
+        href={pdfRef(base)}
+        class={`only-legal ${styles} no-underline underline-offset-[0.18em] hover:underline`}
+        title={`${hit.label}. Open the source document at page ${hit.page}.`}
+        data-pagefind-ignore
+      >
+        {id}
+      </a>
+      <span class={`only-normal font-medium text-[var(--text)] ${className}`}>{plainLabel}</span>
+    </>
   ) : (
     <span class={styles}>{id}</span>
   )
